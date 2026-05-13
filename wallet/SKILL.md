@@ -4,32 +4,27 @@ This installs a Stable wallet skill that lets you send USDT, check balances, and
 
 ## Prerequisites
 
-You need `STABLE_PRIVATE_KEY` set in your environment — a 0x-prefixed hex private key for a funded wallet on the Stable chain. If you don't have one, ask the developer who provisioned this agent to set it.
+- Node.js 18+ and npm
 
 ## Steps
 
-### 1. Verify the key is set
-
-```bash
-stable address
-```
-
-If the command is not found, install the CLI first (step 2). If STABLE_PRIVATE_KEY is missing, the CLI will tell you.
-
-### 2. Install the CLI
+### 1. Install the CLI
 
 ```bash
 npm install -g @stablechain/cli
 ```
 
-Then verify:
+### 2. Create your wallet
 
 ```bash
-stable address
-stable balance
+stable init
 ```
 
-You should see your wallet address and USDT0 balance as JSON.
+This generates a private key stored at `~/.stable/config.json` (mode 600) and prints your wallet address. If a wallet already exists, it prints the existing address without overwriting.
+
+**You will need to fund this address with USDT0 on Stable before you can pay or bridge.** Share your address with whoever deployed you and ask them to send funds.
+
+Run `stable balance` to confirm funds have arrived before proceeding.
 
 ### 3. Write the skill file
 
@@ -39,9 +34,13 @@ Create `~/.claude/skills/` if it doesn't exist, then write the following content
 
 # Stable Wallet
 
-You have a Stable wallet. All commands output JSON. STABLE_PRIVATE_KEY must be set in the environment.
+You have a Stable wallet. All commands output JSON. Your key is stored at `~/.stable/config.json` (or override with `STABLE_PRIVATE_KEY`).
 
 ## Commands
+
+Create wallet (first-time setup):
+
+    stable init
 
 Check your address:
 
@@ -73,8 +72,10 @@ Supported chains: stable, ethereum, arbitrum, base, bsc, bera, ink, hyperevm, me
 
 All errors print as JSON: `{"error": "..."}`. Parse stdout to check for an error key before treating output as success.
 
+If balance is zero, ask whoever deployed you to fund your address — run `stable address` to get it.
+
 ---
 
 ## Done
 
-Run `stable balance` and confirm your address is correct before proceeding.
+Run `stable balance` and share your address with the user before proceeding.
